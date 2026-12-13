@@ -494,11 +494,13 @@ export default function App() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, amount: "some" }}
                     transition={{ duration: 0.3, delay: idx * 0.08 }}
-                    className="relative rounded-xl border border-[#14213D]/10 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70"
+                    className="ag-card relative rounded-xl border border-[#14213D]/10 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70"
                   >
                     <span
                       aria-hidden="true"
-                      className="absolute -left-[33px] top-6 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#14213D] bg-[#FAF9F6] dark:border-slate-300 dark:bg-[#0B1120]"
+                      className={`absolute -left-[33px] top-6 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#14213D] bg-[#FAF9F6] dark:border-slate-300 dark:bg-[#0B1120] ${
+                        idx === 0 ? "ring-4 ring-[#14213D]/15 dark:ring-slate-300/20" : ""
+                      }`}
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
@@ -523,7 +525,7 @@ export default function App() {
                         {item.tech.map((t) => (
                           <span
                             key={t}
-                            className="rounded-md bg-[#14213D]/8 px-2.5 py-1 text-xs font-medium text-[#14213D] dark:bg-slate-800 dark:text-slate-200"
+                            className="ag-btn rounded-md bg-[#14213D]/8 px-2.5 py-1 text-xs font-medium text-[#14213D] dark:bg-slate-800 dark:text-slate-200"
                           >
                             {t}
                           </span>
@@ -678,7 +680,7 @@ export default function App() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setActiveSkillTab(group.category)}
-                      className={`min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-colors ${
+                      className={`ag-btn min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-colors ${
                         active
                           ? "bg-[#14213D] text-white dark:bg-slate-100 dark:text-[#14213D]"
                           : "border border-[#14213D]/20 bg-white text-[#14213D]/80 hover:bg-[#14213D]/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -694,16 +696,28 @@ export default function App() {
                 role="tabpanel"
                 className="ag-card rounded-xl border border-[#14213D]/10 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70"
               >
-                <div className="flex flex-wrap gap-2.5">
-                  {activeSkillGroup.items.map((skill) => (
-                    <span
-                      key={skill}
-                      className="rounded-lg bg-[#14213D]/8 px-3.5 py-2 text-sm font-medium text-[#14213D] dark:bg-slate-800 dark:text-slate-200"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeSkillTab}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    className="flex flex-wrap gap-2.5"
+                  >
+                    {activeSkillGroup.items.map((skill, idx) => (
+                      <motion.span
+                        key={skill}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2, delay: idx * 0.03 }}
+                        className="ag-btn rounded-lg bg-[#14213D]/8 px-3.5 py-2 text-sm font-medium text-[#14213D] dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        {skill}
+                      </motion.span>
+                    ))}
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
           </section>
