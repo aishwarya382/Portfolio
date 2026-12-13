@@ -126,6 +126,8 @@ export default function App() {
   const [activeSkillTab, setActiveSkillTab] = useState(skills[0].category);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [cursorPos, setCursorPos] = useState({ x: -300, y: -300 });
+  const [enableGlow, setEnableGlow] = useState(false);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -164,6 +166,41 @@ export default function App() {
     });
 
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!canHover || reducedMotion) return;
+
+    setEnableGlow(true);
+    const onMouseMove = (e) => {
+      setCursorPos({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMouseMove);
+  }, []);
+
+  useEffect(() => {
+    const revealEls = document.querySelectorAll(".ag-reveal");
+    if (!revealEls.length) return;
+
+    revealEls.forEach((el) => el.classList.add("ag-pending"));
+
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("ag-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+
+    revealEls.forEach((el) => revealObserver.observe(el));
+    return () => revealObserver.disconnect();
   }, []);
 
   useEffect(() => {
@@ -224,7 +261,17 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen overflow-x-hidden bg-[#FAF9F6] text-[#14213D] transition-colors duration-300 dark:bg-[#0B1120] dark:text-slate-100">
+      <div className="relative min-h-screen overflow-x-hidden bg-[#FAF9F6] text-[#14213D] transition-colors duration-300 dark:bg-[#0B1120] dark:text-slate-100">
+        {/* Soft Cursor-Following Glow (Desktop only) */}
+        {enableGlow && (
+          <div
+            aria-hidden="true"
+            style={{
+              transform: `translate3d(${cursorPos.x - 180}px, ${cursorPos.y - 180}px, 0)`,
+            }}
+            className="pointer-events-none fixed left-0 top-0 z-0 h-[360px] w-[360px] rounded-full bg-[#14213D] opacity-[0.06] blur-3xl transition-transform duration-700 ease-out dark:bg-slate-400 dark:opacity-[0.08]"
+          />
+        )}
         {/* Sticky Navbar with Scroll Progress Bar */}
         <header className="sticky top-0 z-50 border-b border-[#14213D]/10 bg-[#FAF9F6]/90 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B1120]/90">
           <nav
@@ -246,9 +293,10 @@ export default function App() {
                   <a
                     key={link.href}
                     href={link.href}
-                    className={`inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium transition-colors ${
+                    data-active={isActive}
+                    className={`ag-nav-link inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium transition-colors ${
                       isActive
-                        ? "bg-[#14213D]/10 font-semibold text-[#14213D] dark:bg-slate-800 dark:text-white"
+                        ? "font-semibold text-[#14213D] dark:text-white"
                         : "text-[#14213D]/75 hover:text-[#14213D] dark:text-slate-300 dark:hover:text-white"
                     }`}
                   >
@@ -341,45 +389,28 @@ export default function App() {
             className="bg-gradient-to-br from-[#14213D]/[0.08] via-[#FAF9F6] to-[#14213D]/[0.04] dark:from-[#14213D]/40 dark:via-[#0B1120] dark:to-[#0F172A]"
           >
             <div className="mx-auto flex max-w-5xl flex-col-reverse items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 md:flex-row md:justify-between">
-              <motion.div
-                variants={heroContainer}
-                initial="hidden"
-                animate="visible"
-                className="max-w-xl text-center md:text-left"
-              >
-                <motion.p
-                  variants={heroItem}
-                  className="text-sm font-semibold uppercase tracking-wider text-[#14213D]/70 dark:text-slate-400"
-                >
+              <div className="ag-hero-rise max-w-xl text-center md:text-left">
+                <p className="text-sm font-semibold uppercase tracking-wider text-[#14213D]/70 dark:text-slate-400">
                   {profile.role}
-                </motion.p>
-                <motion.h1
-                  variants={heroItem}
-                  className="mt-2 text-4xl font-bold tracking-tight text-[#14213D] dark:text-white sm:text-5xl"
-                >
+                </p>
+                <h1 className="mt-2 text-4xl font-bold tracking-tight text-[#14213D] dark:text-white sm:text-5xl">
                   {profile.name}
-                </motion.h1>
-                <motion.p
-                  variants={heroItem}
-                  className="mt-4 text-lg leading-relaxed text-[#14213D]/80 dark:text-slate-300"
-                >
+                </h1>
+                <p className="ag-hero-rise-delay mt-4 text-lg leading-relaxed text-[#14213D]/80 dark:text-slate-300">
                   {profile.intro}
-                </motion.p>
+                </p>
 
-                <motion.div
-                  variants={heroItem}
-                  className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start"
-                >
+                <div className="ag-hero-rise-delay mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
                   <a
                     href="#projects"
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#14213D] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1e3159] dark:bg-slate-100 dark:text-[#14213D] dark:hover:bg-white"
+                    className="ag-btn inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#14213D] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1e3159] dark:bg-slate-100 dark:text-[#14213D] dark:hover:bg-white"
                   >
                     View Projects
                   </a>
                   <a
                     href={profile.resumeUrl}
                     download
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#14213D]/25 bg-white/70 px-5 py-2.5 text-sm font-semibold text-[#14213D] transition-colors hover:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-100 dark:hover:bg-slate-800"
+                    className="ag-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#14213D]/25 bg-white/70 px-5 py-2.5 text-sm font-semibold text-[#14213D] transition-colors hover:bg-white dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-100 dark:hover:bg-slate-800"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
                     Download Resume
@@ -404,15 +435,10 @@ export default function App() {
                       <LinkedinIcon className="h-5 w-5" />
                     </a>
                   </div>
-                </motion.div>
-              </motion.div>
+                </div>
+              </div>
 
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4, ease: "easeOut", delay: 0.12 }}
-                className="shrink-0"
-              >
+              <div className="ag-float shrink-0">
                 <div className="h-60 w-60 overflow-hidden rounded-2xl border-2 border-[#14213D]/15 bg-white shadow-md dark:border-slate-700 sm:h-72 sm:w-72">
                   <img
                     src={profile.photo}
@@ -420,28 +446,28 @@ export default function App() {
                     className="h-full w-full object-cover object-top"
                   />
                 </div>
-              </motion.div>
+              </div>
             </div>
           </section>
 
           {/* 2. About Section */}
-          <section id="about" className="bg-[#FAF9F6] py-16 dark:bg-[#0B1120]">
-            <motion.div {...sectionReveal} className="mx-auto max-w-5xl px-4 sm:px-6">
+          <section id="about" className="ag-reveal bg-[#FAF9F6] py-16 dark:bg-[#0B1120]">
+            <div className="mx-auto max-w-5xl px-4 sm:px-6">
               <h2 className="mb-4 text-2xl font-bold tracking-tight text-[#14213D] dark:text-white sm:text-3xl">
                 About
               </h2>
               <p className="max-w-3xl text-base leading-relaxed text-[#14213D]/85 dark:text-slate-300 sm:text-lg">
                 {about}
               </p>
-            </motion.div>
+            </div>
           </section>
 
           {/* 3. Education & Internship Animated Timeline */}
           <section
             id="journey"
-            className="border-y border-[#14213D]/10 bg-[#F3F2EE] py-16 dark:border-slate-800 dark:bg-[#111827]"
+            className="ag-reveal border-y border-[#14213D]/10 bg-[#F3F2EE] py-16 dark:border-slate-800 dark:bg-[#111827]"
           >
-            <motion.div {...sectionReveal} className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="mx-auto max-w-5xl px-4 sm:px-6">
               <SectionHeading icon={GraduationCap} title="Education & Internship" />
               <div className="relative ml-3 space-y-6 border-l-2 border-[#14213D]/20 pl-6 dark:border-slate-700">
                 {timelineItems.map((item, idx) => (
@@ -490,12 +516,12 @@ export default function App() {
                   </motion.div>
                 ))}
               </div>
-            </motion.div>
+            </div>
           </section>
 
           {/* 4. Projects Section with Filter Tabs & Modal */}
-          <section id="projects" className="bg-[#FAF9F6] py-16 dark:bg-[#0B1120]">
-            <motion.div {...sectionReveal} className="mx-auto max-w-5xl px-4 sm:px-6">
+          <section id="projects" className="ag-reveal bg-[#FAF9F6] py-16 dark:bg-[#0B1120]">
+            <div className="mx-auto max-w-5xl px-4 sm:px-6">
               <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#14213D]/10 text-[#14213D] dark:bg-slate-800 dark:text-slate-200">
@@ -541,7 +567,7 @@ export default function App() {
                       exit={{ opacity: 0, scale: 0.96 }}
                       transition={{ duration: 0.25 }}
                       whileHover={{ y: -4 }}
-                      className="flex flex-col justify-between rounded-xl border border-[#14213D]/10 bg-white p-6 shadow-xs transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900/70"
+                      className="ag-card flex flex-col justify-between rounded-xl border border-[#14213D]/10 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70"
                     >
                       <button
                         type="button"
@@ -608,15 +634,15 @@ export default function App() {
                   ))}
                 </AnimatePresence>
               </div>
-            </motion.div>
+            </div>
           </section>
 
           {/* 5. Skills Section — Grouped in Tabs */}
           <section
             id="skills"
-            className="border-y border-[#14213D]/10 bg-[#F3F2EE] py-16 dark:border-slate-800 dark:bg-[#111827]"
+            className="ag-reveal border-y border-[#14213D]/10 bg-[#F3F2EE] py-16 dark:border-slate-800 dark:bg-[#111827]"
           >
-            <motion.div {...sectionReveal} className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="mx-auto max-w-5xl px-4 sm:px-6">
               <h2 className="mb-6 text-2xl font-bold tracking-tight text-[#14213D] dark:text-white sm:text-3xl">
                 Skills
               </h2>
@@ -649,7 +675,7 @@ export default function App() {
 
               <div
                 role="tabpanel"
-                className="rounded-xl border border-[#14213D]/10 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70"
+                className="ag-card rounded-xl border border-[#14213D]/10 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/70"
               >
                 <div className="flex flex-wrap gap-2.5">
                   {activeSkillGroup.items.map((skill) => (
@@ -662,12 +688,12 @@ export default function App() {
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </div>
           </section>
 
           {/* 6. Certifications Section */}
-          <section id="certifications" className="bg-[#FAF9F6] py-16 dark:bg-[#0B1120]">
-            <motion.div {...sectionReveal} className="mx-auto max-w-5xl px-4 sm:px-6">
+          <section id="certifications" className="ag-reveal bg-[#FAF9F6] py-16 dark:bg-[#0B1120]">
+            <div className="mx-auto max-w-5xl px-4 sm:px-6">
               <SectionHeading icon={Award} title="Certifications" />
               <div className="grid gap-4 sm:grid-cols-2">
                 {certifications.map((cert) => (
@@ -689,15 +715,15 @@ export default function App() {
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
           </section>
 
           {/* 7. Contact Section with Copy Email */}
           <section
             id="contact"
-            className="border-t border-[#14213D]/10 bg-[#F3F2EE] py-16 dark:border-slate-800 dark:bg-[#111827]"
+            className="ag-reveal border-t border-[#14213D]/10 bg-[#F3F2EE] py-16 dark:border-slate-800 dark:bg-[#111827]"
           >
-            <motion.div {...sectionReveal} className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="mx-auto max-w-5xl px-4 sm:px-6">
               <h2 className="mb-4 text-2xl font-bold tracking-tight text-[#14213D] dark:text-white sm:text-3xl">
                 Contact
               </h2>
@@ -748,7 +774,7 @@ export default function App() {
                   GitHub
                 </a>
               </div>
-            </motion.div>
+            </div>
           </section>
         </main>
 
