@@ -453,12 +453,29 @@ export default function App() {
           {/* 2. About Section */}
           <section id="about" className="ag-reveal bg-[#FAF9F6] py-16 dark:bg-[#0B1120]">
             <div className="mx-auto max-w-5xl px-4 sm:px-6">
-              <h2 className="mb-4 text-2xl font-bold tracking-tight text-[#14213D] dark:text-white sm:text-3xl">
+              <h2 className="mb-6 text-2xl font-bold tracking-tight text-[#14213D] dark:text-white sm:text-3xl">
                 About
               </h2>
-              <p className="max-w-3xl text-base leading-relaxed text-[#14213D]/85 dark:text-slate-300 sm:text-lg">
-                {about}
-              </p>
+              <div className="ag-card rounded-xl border border-[#14213D]/10 border-l-4 border-l-[#14213D] bg-white p-6 shadow-xs dark:border-slate-800 dark:border-l-slate-300 dark:bg-slate-900/70 sm:p-8">
+                <p className="max-w-3xl text-base leading-relaxed text-[#14213D]/85 dark:text-slate-300 sm:text-lg">
+                  {about}
+                </p>
+                <div className="mt-6 flex flex-wrap gap-2.5">
+                  {[
+                    "B.E. 2024–2028",
+                    "CGPA 8.26 (up to 4th sem)",
+                    "MERN & Java Spring Boot",
+                    "RAMPeX 2026 Intern",
+                  ].map((highlight) => (
+                    <span
+                      key={highlight}
+                      className="ag-btn inline-flex items-center rounded-lg bg-[#14213D]/8 px-3.5 py-1.5 text-xs font-semibold text-[#14213D] dark:bg-slate-800 dark:text-slate-200 sm:text-sm"
+                    >
+                      {highlight}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </section>
 
